@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictive Load Balancing &amp; Fault-Tolerant API Gateway — Interactive Architecture Visualizer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle Top Banner */
+    .top-banner {
+      background: linear-gradient(90deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+      color: #e0e7ff;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      padding: 7px 16px;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .top-banner .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+      display: inline-block;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .page-header .subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+    .header-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .pill.indigo { background: var(--indigo-soft); border-color: var(--indigo-border); color: var(--indigo-dark); }
+    .pill.emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald-dark); }
+    .pill.amber { background: var(--amber-soft); border-color: var(--amber-border); color: #b45309; }
+    .pill.rose { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose-dark); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+    .caption {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .section-label svg { color: var(--indigo); flex-shrink: 0; }
+
+    /* 1. TOP CONTROL BAR */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1.1fr 1.05fr;
+      gap: 14px;
+    }
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .control-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .icon-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-box.indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .icon-box.emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .icon-box.rose { background: var(--rose-soft); color: var(--rose); }
+    .icon-box.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .rps-value-badge {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--indigo-border);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 48%, #e11d48 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--indigo);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .btn-preset {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .btn-preset:hover { background: #e2e8f0; color: var(--text); }
+    .btn-preset.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active-proposed {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+    }
+    .seg-btn.active-baseline {
+      background: #334155;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+    .mode-sub-status {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-action:active { transform: scale(0.97); }
+    .btn-crash {
+      background: var(--rose);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.28);
+    }
+    .btn-crash:hover { background: var(--rose-dark); }
+    .btn-reconcile {
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.26);
+    }
+    .btn-reconcile:hover { background: var(--emerald-dark); }
+
+    .reconciler-timer-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 5px 9px;
+      border-radius: 7px;
+    }
+
+    /* 2. TELEMETRY FORMULA STRIP */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.35fr;
+      gap: 14px;
+    }
+    .formula-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .formula-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .big-metric {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .big-metric small {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .formula-box {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      color: var(--text);
+      margin-top: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .alpha-bar-wrap {
+      margin-top: 8px;
+    }
+    .alpha-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .alpha-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #4f46e5);
+      transition: width 0.25s ease;
+    }
+    .alpha-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .weights-vector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .w-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: var(--surface-subtle);
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .w-chip.dominant {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+    }
+    .w-chip .w-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .w-chip .w-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .w-chip.dominant .w-val { color: var(--indigo-dark); }
+    .weight-stacked-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      gap: 2px;
+    }
+    .weight-stacked-bar div { transition: width 0.25s ease; }
+
+    /* 3. CENTER INTERACTIVE PIPELINE CANVAS */
+    .pipeline-card {
+      padding: 16px 18px 14px;
+    }
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .pipeline-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 230px 1fr 270px 1fr 340px;
+      align-items: center;
+      min-height: 365px;
+      background:
+        radial-gradient(circle at 1px 1px, #e2e8f0 1px, transparent 0);
+      background-size: 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 16px;
+      overflow: hidden;
+    }
+    #particleCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .arch-node {
+      position: relative;
+      z-index: 3;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 13px;
+      box-shadow: var(--shadow-md);
+    }
+    .arch-node.client-node {
+      grid-column: 1;
+      border-top: 3.5px solid var(--indigo);
+    }
+    .arch-node.gateway-node {
+      grid-column: 3;
+      border-top: 3.5px solid #0f172a;
+      transition: border-color 0.2s ease;
+    }
+    .arch-node.gateway-node.proposed-border {
+      border-top-color: var(--indigo);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+    }
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .node-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .node-metric-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .kv-row span:first-child { color: var(--text-muted); }
+    .kv-row .mono-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .gw-formula-pill {
+      margin-top: 10px;
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo-border);
+      color: var(--indigo-dark);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 7px;
+    }
+    .gw-formula-pill.baseline {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: #334155;
+    }
+    .share-bars {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-align: center;
+    }
+    .share-cell {
+      background: var(--surface-subtle);
+      border-radius: 5px;
+      padding: 4px 3px;
+      border: 1px solid var(--border);
+    }
+
+    /* Worker Stack */
+    .workers-column {
+      grid-column: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      z-index: 3;
+    }
+    .worker-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+    .worker-card.congested {
+      border-color: var(--rose);
+      background: #fff5f7;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
+    }
+    .worker-card.crashed-flash {
+      animation: crash-shake 0.45s ease;
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+    @keyframes crash-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+    }
+    .worker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .worker-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cap-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .weight-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--indigo-border);
+    }
+    .worker-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 7px;
+      font-size: 11px;
+    }
+    .w-stat {
+      background: var(--surface-subtle);
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+    .w-stat .k { color: var(--text-muted); font-size: 10px; display: block; }
+    .w-stat .v { font-family: var(--mono); font-weight: 700; color: var(--text); font-size: 11.5px; }
+
+    .queue-bar-wrap {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .queue-track {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .queue-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.14s linear, background-color 0.2s ease;
+    }
+    .queue-fill.warn { background: var(--amber); }
+    .queue-fill.crit { background: var(--rose); }
+    .congested-tag {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: var(--rose);
+      padding: 2px 6px;
+      border-radius: 4px;
+      animation: blink-alert 0.85s infinite;
+      white-space: nowrap;
+    }
+    .worker-card.congested .congested-tag { display: inline-block; }
+    @keyframes blink-alert {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* 4. BOTTOM INSPECTOR & BENCHMARK SUMMARY */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Ledger Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    thead th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.row-healed {
+      animation: row-flash-green 1s ease;
+    }
+    tbody tr.row-crash {
+      animation: row-flash-red 0.9s ease;
+    }
+    @keyframes row-flash-green {
+      0% { background: #d1fae5; }
+      100% { background: transparent; }
+    }
+    @keyframes row-flash-red {
+      0% { background: #ffe4e6; }
+      100% { background: transparent; }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .badge-committed { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .badge-pending { background: var(--amber-soft); color: #b45309; border: 1px solid var(--amber-border); }
+    .badge-duplicate { background: var(--rose-soft); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+    .badge-lock { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo-border); }
+    .badge-muted { background: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Benchmark Summary Panel */
+    .bench-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bench-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #fcfdff;
+    }
+    .bench-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bench-metric-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .bench-metric-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+    }
+    .bench-metric-val.indigo { color: var(--indigo-dark); }
+    .bench-detail {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .mini-bars {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .mini-bar-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 62px;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+    .mini-bar-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mini-bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 9px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 420px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1140px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .telemetry-grid { grid-template-columns: 1fr; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .pipeline-stage {
+        grid-template-columns: 195px 1fr 225px 1fr 295px;
+        padding: 14px 10px;
+      }
+    }
+    @media (max-width: 860px) {
+      .pipeline-stage {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        min-height: auto;
+      }
+      .arch-node.client-node, .arch-node.gateway-node, .workers-column {
+        grid-column: 1;
+      }
+      #particleCanvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Top Academic Banner -->
+  <div class="top-banner">
+    <span class="dot-live"></span>
+    <span>Interactive Algorithm &amp; State-Machine Visualizer | Full 7-container Docker Compose implementation &amp; NASA-HTTP benchmarks available on GitHub.</span>
+  </div>
+
+  <div class="container">
+    <!-- Title Header -->
+    <header class="page-header">
+      <div>
+        <h1>Predictive Load Balancing &amp; Fault-Tolerant API Gateway — Interactive Architecture Visualizer</h1>
+        <p class="subtitle">B.Tech Project (2023BCS040) | Visual Simulation of XGBoost-Weighted Routing &amp; Idempotent Crash Recovery</p>
+      </div>
+      <div class="header-badges">
+        <span class="pill indigo">Layer 1: XGBoost + Predictive WLC</span>
+        <span class="pill emerald">Layer 2: Redis SETNX + Postgres Ledger</span>
+        <span class="pill">60 FPS Live Simulation</span>
+      </div>
+    </header>
+
+    <!-- 1. TOP CONTROL BAR -->
+    <section class="controls-grid" aria-label="Simulation Controls">
+      <!-- Control 1: Traffic Demand -->
+      <div class="card">
+        <div class="control-head">
+          <div class="control-title">
+            <span class="icon-box indigo">
+              <!-- Activity / Pulse wave SVG -->
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </span>
+            Incoming Traffic Demand (RPS)
+          </div>
+          <span class="rps-value-badge" id="rpsBadge">100 RPS</span>
+        </div>
+
+        <input type="range" id="rpsSlider" min="50" max="350" step="5" value="100" aria-label="Incoming Traffic Demand in RPS" />
+        <div class="slider-scale">
+          <span>50 RPS</span>
+          <span>150 (Shift Start)</span>
+          <span>230 (Full Burst)</span>
+          <span>350 RPS</span>
+        </div>
+
+        <div class="preset-row">
+          <button class="btn-preset" data-rps="90">Calm Load (90 RPS)</button>
+          <button class="btn-preset" data-rps="190">Rising Ramp (190 RPS)</button>
+          <button class="btn-preset" data-rps="350">NASA Burst Spike (350 RPS)</button>
+        </div>
+
+        <p class="caption">Adjusts incoming request rate. Above 150 RPS, the XGBoost 5-second forecast triggers proactive weight shifting before worker queues saturate.</p>
+      </div>
+
+      <!-- Control 2: Routing Strategy Toggle -->
+      <div class="card">
+        <div class="control-head">
+          <div class="control-title">
+            <span class="icon-box indigo">
+              <!-- GitBranch / Split-arrows SVG -->
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+            </span>
+            Routing Strategy Toggle
+          </div>
+          <span class="pill indigo" id="modeBadge">Proposed Active</span>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Routing Strategy">
+          <button class="seg-btn active-proposed" id="btnModeProposed" role="tab" aria-selected="true">
+            Proposed: Predictive WLC + Ledger
+          </button>
+          <button class="seg-btn" id="btnModeBaseline" role="tab" aria-selected="false">
+            Baseline: Round-Robin (No Ledger)
+          </button>
+        </div>
+
+        <div class="mode-sub-status">
+          <span id="modePolicyDesc">Policy: Weighted Least-Connections + Atomic Ledger</span>
+          <strong id="modeProtectTag" style="color: var(--emerald-dark);">Dedup ON</strong>
+        </div>
+
+        <p class="caption">Compare equal blind routing (Round-Robin) against our XGBoost-weighted Least-Connections router (<code>inflight / weight</code>).</p>
+      </div>
+
+      <!-- Control 3: Fault-Injection & Recovery -->
+      <div class="card">
+        <div class="control-head">
+          <div class="control-title">
+            <span class="icon-box rose">
+              <!-- Zap / AlertTriangle SVG -->
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </span>
+            Fault-Injection &amp; Recovery
+          </div>
+          <span class="pill amber" id="pendingPill">0 PENDING</span>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-action btn-crash" id="btnInjectCrash">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Inject Worker Crash
+          </button>
+          <button class="btn-action btn-reconcile" id="btnRunReconciler">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            Run Reconciler Sweep
+          </button>
+        </div>
+
+        <div class="reconciler-timer-row">
+          <span>Background Reconciler Loop (4s interval)</span>
+          <strong id="sweepCountdown" style="font-family: var(--mono); color: var(--emerald-dark);">Next: 4.0s</strong>
+        </div>
+
+        <p class="caption">Simulates a worker crashing mid-transaction to demonstrate Redis lock deduplication and PostgreSQL <code>PENDING -&gt; COMMITTED</code> healing.</p>
+      </div>
+    </section>
+
+    <!-- 2. LIVE MATH & FORECAST TELEMETRY STRIP -->
+    <section class="telemetry-grid" aria-label="Live Forecast Telemetry">
+      <!-- Card 1: XGBoost Forecast -->
+      <div class="card formula-card">
+        <div>
+          <div class="formula-head">
+            <span class="formula-title">XGBoost 5s Forecast (R&#770;<sub>t+5s</sub>)</span>
+            <span class="pill emerald">0.34 ms inference</span>
+          </div>
+          <div class="big-metric">
+            <span id="forecastVal">102.4</span>
+            <small>predicted RPS</small>
+          </div>
+          <div class="formula-box" id="forecastMeta">
+            input: 12x5s lags + 30s/60s rolling mean/std
+          </div>
+        </div>
+        <p class="caption">Polled asynchronously every 5s in the background so live HTTP traffic incurs 0 ms ML latency.</p>
+      </div>
+
+      <!-- Card 2: Burst Intensity Alpha -->
+      <div class="card formula-card">
+        <div>
+          <div class="formula-head">
+            <span class="formula-title">Burst Intensity Factor (&alpha;)</span>
+            <span class="pill indigo" id="alphaRegimeBadge">Calm Regime</span>
+          </div>
+          <div class="formula-box" id="alphaFormulaLive">
+            &alpha; = clamp((102.4 &minus; 150) / (230 &minus; 150), 0, 1) = <strong>0.00</strong>
+          </div>
+          <div class="alpha-bar-wrap">
+            <div class="alpha-track">
+              <div class="alpha-fill" id="alphaBarFill"></div>
+            </div>
+            <div class="alpha-labels">
+              <span>0.00 (Calm &le;150)</span>
+              <span>0.50 (Ramp 190)</span>
+              <span>1.00 (Full Burst &ge;230)</span>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Smoothly interpolates worker weights as predicted traffic crosses the 150&ndash;230 RPS burst envelope.</p>
+      </div>
+
+      <!-- Card 3: Dynamic Worker Weights -->
+      <div class="card formula-card">
+        <div>
+          <div class="formula-head">
+            <span class="formula-title">Dynamic Worker Weights (w<sub>i</sub>)</span>
+            <span class="pill" id="weightModeTag">w = (1&minus;&alpha;)&middot;w<sub>calm</sub> + &alpha;&middot;w<sub>burst</sub></span>
+          </div>
+          <div class="weights-vector">
+            <div class="w-chip" id="chipW1">
+              <div class="w-lbl">w<sub>1</sub> (1x Cap)</div>
+              <div class="w-val" id="valW1">0.33</div>
+            </div>
+            <div class="w-chip" id="chipW2">
+              <div class="w-lbl">w<sub>2</sub> (3x Cap)</div>
+              <div class="w-val" id="valW2">0.33</div>
+            </div>
+            <div class="w-chip" id="chipW3">
+              <div class="w-lbl">w<sub>3</sub> (8x Cap)</div>
+              <div class="w-val" id="valW3">0.34</div>
+            </div>
+          </div>
+          <div class="weight-stacked-bar" aria-label="Weight Distribution">
+            <div id="segW1" style="width:33%; background:#94a3b8;"></div>
+            <div id="segW2" style="width:33%; background:#60a5fa;"></div>
+            <div id="segW3" style="width:34%; background:#4f46e5;"></div>
+          </div>
+        </div>
+        <p class="caption" id="weightsCaption">Shifts 70% of surge traffic to high-capacity Worker-3.</p>
+      </div>
+    </section>
+
+    <!-- 3. CENTER INTERACTIVE CANVAS (ANIMATED ARCHITECTURE PIPELINE) -->
+    <section class="card pipeline-card" aria-label="Animated Architecture Pipeline">
+      <div class="pipeline-header">
+        <div class="panel-title">
+          <span class="icon-box indigo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          </span>
+          Live Request Routing Pipeline (Client &rarr; API Gateway &rarr; Heterogeneous Worker Pool)
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#4f46e5;"></span>Normal Request</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#e11d48;"></span>Crashed Request</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span>Client Retry (Same Key)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span>Reconciler Heal</span>
+        </div>
+      </div>
+
+      <div class="pipeline-stage" id="pipelineStage">
+        <canvas id="particleCanvas"></canvas>
+
+        <!-- Left Node: Client Traffic Generator -->
+        <div class="arch-node client-node" id="nodeClient">
+          <div class="node-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            Client Traffic Generator
+          </div>
+          <div class="node-sub">NASA-HTTP Replay + Retry Loop</div>
+
+          <div class="node-metric-list">
+            <div class="kv-row">
+              <span>Emission Rate</span>
+              <span class="mono-val" id="clientRpsText">100 RPS</span>
+            </div>
+            <div class="kv-row">
+              <span>Latest Key</span>
+              <span class="mono-val" id="latestKeyText" style="color: var(--indigo-dark);">req_1001</span>
+            </div>
+            <div class="kv-row">
+              <span>Total Emitted</span>
+              <span class="mono-val" id="totalEmittedText">0</span>
+            </div>
+            <div class="kv-row">
+              <span>Auto Retries</span>
+              <span class="mono-val" id="totalRetriesText">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Node: Node.js API Gateway -->
+        <div class="arch-node gateway-node proposed-border" id="nodeGateway">
+          <div class="node-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+            Node.js API Gateway
+          </div>
+          <div class="node-sub">Reverse Proxy &amp; Weight Controller</div>
+
+          <div class="gw-formula-pill" id="gwFormulaText">
+            pick min(inflight<sub>i</sub> / w<sub>i</sub>)
+          </div>
+
+          <div class="node-metric-list">
+            <div class="kv-row">
+              <span>Active Mode</span>
+              <span class="mono-val" id="gwModeShort" style="color: var(--indigo-dark);">Predictive WLC</span>
+            </div>
+            <div class="kv-row">
+              <span>Last Routed To</span>
+              <span class="mono-val" id="gwLastWorker">Worker-3</span>
+            </div>
+          </div>
+
+          <div class="share-bars" title="Live Observed Routing Split (last 100 requests)">
+            <div class="share-cell">W1: <strong id="shareW1">33%</strong></div>
+            <div class="share-cell">W2: <strong id="shareW2">33%</strong></div>
+            <div class="share-cell">W3: <strong id="shareW3">34%</strong></div>
+          </div>
+        </div>
+
+        <!-- Right Nodes: 3 Heterogeneous Worker Cards -->
+        <div class="workers-column">
+          <!-- Worker 1 -->
+          <div class="worker-card" id="workerCard0">
+            <div class="worker-top">
+              <div class="worker-name">
+                Worker-1
+                <span class="cap-tag">Low Capacity &mdash; 1x</span>
+              </div>
+              <span class="weight-badge" id="wBadge0">w<sub>1</sub> = 0.33</span>
+            </div>
+            <div class="worker-stats">
+              <div class="w-stat"><span class="k">Inflight</span><span class="v" id="wInflight0">0</span></div>
+              <div class="w-stat"><span class="k">inflight / w<sub>1</sub></span><span class="v" id="wScore0">0.0</span></div>
+              <div class="w-stat"><span class="k">Processed</span><span class="v" id="wProc0">0</span></div>
+            </div>
+            <div class="queue-bar-wrap">
+              <div class="queue-track"><div class="queue-fill" id="wQueue0"></div></div>
+              <span class="congested-tag">QUEUE CONGESTED</span>
+            </div>
+          </div>
+
+          <!-- Worker 2 -->
+          <div class="worker-card" id="workerCard1">
+            <div class="worker-top">
+              <div class="worker-name">
+                Worker-2
+                <span class="cap-tag">Medium Capacity &mdash; 3x</span>
+              </div>
+              <span class="weight-badge" id="wBadge1">w<sub>2</sub> = 0.33</span>
+            </div>
+            <div class="worker-stats">
+              <div class="w-stat"><span class="k">Inflight</span><span class="v" id="wInflight1">0</span></div>
+              <div class="w-stat"><span class="k">inflight / w<sub>2</sub></span><span class="v" id="wScore1">0.0</span></div>
+              <div class="w-stat"><span class="k">Processed</span><span class="v" id="wProc1">0</span></div>
+            </div>
+            <div class="queue-bar-wrap">
+              <div class="queue-track"><div class="queue-fill" id="wQueue1"></div></div>
+              <span class="congested-tag">QUEUE CONGESTED</span>
+            </div>
+          </div>
+
+          <!-- Worker 3 -->
+          <div class="worker-card" id="workerCard2">
+            <div class="worker-top">
+              <div class="worker-name">
+                Worker-3
+                <span class="cap-tag">High Capacity &mdash; 8x</span>
+              </div>
+              <span class="weight-badge" id="wBadge2">w<sub>3</sub> = 0.34</span>
+            </div>
+            <div class="worker-stats">
+              <div class="w-stat"><span class="k">Inflight</span><span class="v" id="wInflight2">0</span></div>
+              <div class="w-stat"><span class="k">inflight / w<sub>3</sub></span><span class="v" id="wScore2">0.0</span></div>
+              <div class="w-stat"><span class="k">Processed</span><span class="v" id="wProc2">0</span></div>
+            </div>
+            <div class="queue-bar-wrap">
+              <div class="queue-track"><div class="queue-fill" id="wQueue2"></div></div>
+              <span class="congested-tag">QUEUE CONGESTED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="caption" id="pipelineCaption">
+        In <strong>Proposed</strong> mode, increasing traffic to 350 RPS raises &alpha; to 1.00 and streams ~70% of requests to high-capacity Worker-3 while protecting Worker-1. Switch to <strong>Baseline: Round-Robin</strong> at 350 RPS to observe equal 33/33/33 splitting overloading Worker-1.
+      </p>
+    </section>
+
+    <!-- 4. BOTTOM FAULT-TOLERANCE & LEDGER INSPECTOR + BENCHMARK SUMMARY -->
+    <section class="bottom-grid" aria-label="Ledger Inspector and Empirical Benchmarks">
+      <!-- Left Panel: Redis Lock & PostgreSQL Ledger -->
+      <div class="card">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="icon-box emerald">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </span>
+            Redis Lock &amp; PostgreSQL Idempotency Ledger (Live Transaction Log)
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="pill emerald" id="statHealed">Healed: 0</span>
+            <span class="pill rose" id="statDups">Duplicates: 0</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Idempotency-Key</th>
+                <th>Assigned Worker</th>
+                <th>Redis Lock Status</th>
+                <th>Ledger State</th>
+                <th>Reconciler Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+
+        <p class="caption">In Proposed mode, crashed <code>PENDING</code> rows are locked via Redis and healed to <code>COMMITTED</code> by the background Reconciler with 0 duplicates.</p>
+      </div>
+
+      <!-- Right Panel: Verified NASA-HTTP Benchmark Results -->
+      <div class="card">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="icon-box indigo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            </span>
+            Verified NASA-HTTP Benchmark Results
+          </div>
+          <span class="pill">23,240 Requests &middot; 10% Crashes</span>
+        </div>
+
+        <div class="bench-list">
+          <div class="bench-item">
+            <div class="bench-top">
+              <span class="bench-metric-name">p99 Tail Latency</span>
+              <span class="bench-metric-val indigo">4,486.8 ms</span>
+            </div>
+            <div class="bench-detail">
+              <strong>93.4% faster</strong> than Barua &amp; Kaiser 2024 Base (68,145.8 ms) &middot; <strong>98.2% faster</strong> than Round-Robin (251,215.7 ms)
+            </div>
+            <div class="mini-bars">
+              <div class="mini-bar-row">
+                <span>Proposed</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:3%; background:#4f46e5;"></div></div>
+                <span style="text-align:right; font-weight:700; color:#4338ca;">4.49 s</span>
+              </div>
+              <div class="mini-bar-row">
+                <span>Base (2024)</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:27%; background:#f59e0b;"></div></div>
+                <span style="text-align:right;">68.15 s</span>
+              </div>
+              <div class="mini-bar-row">
+                <span>Round-Robin</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:100%; background:#e11d48;"></div></div>
+                <span style="text-align:right;">251.22 s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-top">
+              <span class="bench-metric-name">Duplicate Bookings</span>
+              <span class="bench-metric-val">0.00%</span>
+            </div>
+            <div class="bench-detail">Eliminates retry-induced double writes (vs. <strong>10.17%</strong> duplicate rate in Base Paper)</div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-top">
+              <span class="bench-metric-name">Crash Recovery (Reconciler)</span>
+              <span class="bench-metric-val">100.0%</span>
+            </div>
+            <div class="bench-detail"><strong>2,363 / 2,363</strong> mid-flight crashes reconciled to <code>COMMITTED</code> (0 orphaned, 0 DLQ)</div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-top">
+              <span class="bench-metric-name">Sustained Throughput</span>
+              <span class="bench-metric-val indigo">496.0 RPS</span>
+            </div>
+            <div class="bench-detail">Measured at 500 RPS offered load with chaos off &mdash; confirming <strong>zero durability overhead</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Live Action Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STATE & MODEL CONSTANTS (matching our real Docker Compose implementation)
+      // =========================================================================
+      const CALM_W = [0.33, 0.33, 0.34];
+      const BURST_W = [0.05, 0.25, 0.70];
+      const BURST_LOW = 150;
+      const BURST_HIGH = 230;
+
+      // Relative heterogeneous worker capacities (1x, 3x, 8x) scaled to simulated RPS
+      // Worker-1 saturates cleanly above ~55 RPS (which Round-Robin exceeds at 190-350 RPS)
+      const WORKER_CAP_RPS = [55, 165, 440];
+      const WORKER_MAX_QUEUE = [42, 65, 95];
+
+      const state = {
+        rps: 100,
+        mode: 'proposed', // 'proposed' | 'baseline'
+        forecastRps: 100,
+        alpha: 0,
+        weights: [...CALM_W],
+        rrCursor: 0,
+        swrrCurrent: [0, 0, 0],
+        keySeq: 8400,
+        totalEmitted: 0,
+        totalRetries: 0,
+        healedCount: 0,
+        duplicateCount: 0,
+        recentRouted: [], // ring buffer of last 100 worker indices for observed share %
+        sweepTimer: 4.0,
+        workers: [
+          { id: 0, name: 'Worker-1', inflight: 0, queueLevel: 0, processed: 0, congested: false },
+          { id: 1, name: 'Worker-2', inflight: 0, queueLevel: 0, processed: 0, congested: false },
+          { id: 2, name: 'Worker-3', inflight: 0, queueLevel: 0, processed: 0, congested: false },
+        ],
+        transactions: [], // newest first, display top 6
+        particles: [],
+        pulses: [], // subtle arrival rings on workers
+      };
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const els = {
+        rpsSlider: document.getElementById('rpsSlider'),
+        rpsBadge: document.getElementById('rpsBadge'),
+        presetBtns: Array.from(document.querySelectorAll('.btn-preset')),
+        btnModeProposed: document.getElementById('btnModeProposed'),
+        btnModeBaseline: document.getElementById('btnModeBaseline'),
+        modeBadge: document.getElementById('modeBadge'),
+        modePolicyDesc: document.getElementById('modePolicyDesc'),
+        modeProtectTag: document.getElementById('modeProtectTag'),
+        btnInjectCrash: document.getElementById('btnInjectCrash'),
+        btnRunReconciler: document.getElementById('btnRunReconciler'),
+        pendingPill: document.getElementById('pendingPill'),
+        sweepCountdown: document.getElementById('sweepCountdown'),
+
+        forecastVal: document.getElementById('forecastVal'),
+        alphaRegimeBadge: document.getElementById('alphaRegimeBadge'),
+        alphaFormulaLive: document.getElementById('alphaFormulaLive'),
+        alphaBarFill: document.getElementById('alphaBarFill'),
+        weightModeTag: document.getElementById('weightModeTag'),
+        valW: [document.getElementById('valW1'), document.getElementById('valW2'), document.getElementById('valW3')],
+        chipW: [document.getElementById('chipW1'), document.getElementById('chipW2'), document.getElementById('chipW3')],
+        segW: [document.getElementById('segW1'), document.getElementById('segW2'), document.getElementById('segW3')],
+        weightsCaption: document.getElementById('weightsCaption'),
+
+        stage: document.getElementById('pipelineStage'),
+        canvas: document.getElementById('particleCanvas'),
+        nodeClient: document.getElementById('nodeClient'),
+        nodeGateway: document.getElementById('nodeGateway'),
+        clientRpsText: document.getElementById('clientRpsText'),
+        latestKeyText: document.getElementById('latestKeyText'),
+        totalEmittedText: document.getElementById('totalEmittedText'),
+        totalRetriesText: document.getElementById('totalRetriesText'),
+        gwFormulaText: document.getElementById('gwFormulaText'),
+        gwModeShort: document.getElementById('gwModeShort'),
+        gwLastWorker: document.getElementById('gwLastWorker'),
+        shareW: [document.getElementById('shareW1'), document.getElementById('shareW2'), document.getElementById('shareW3')],
+
+        workerCards: [0, 1, 2].map((i) => document.getElementById('workerCard' + i)),
+        wBadges: [0, 1, 2].map((i) => document.getElementById('wBadge' + i)),
+        wInflight: [0, 1, 2].map((i) => document.getElementById('wInflight' + i)),
+        wScore: [0, 1, 2].map((i) => document.getElementById('wScore' + i)),
+        wProc: [0, 1, 2].map((i) => document.getElementById('wProc' + i)),
+        wQueue: [0, 1, 2].map((i) => document.getElementById('wQueue' + i)),
+
+        ledgerBody: document.getElementById('ledgerBody'),
+        statHealed: document.getElementById('statHealed'),
+        statDups: document.getElementById('statDups'),
+        toast: document.getElementById('toast'),
+      };
+
+      const ctx = els.canvas.getContext('2d');
+      let toastTimer = null;
+
+      function showToast(msg, accentColor) {
+        els.toast.innerHTML =
+          '<span style="width:8px;height:8px;border-radius:50%;background:' +
+          (accentColor || '#34d399') +
+          ';flex-shrink:0;"></span><span>' +
+          msg +
+          '</span>';
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 3200);
+      }
+
+      // =========================================================================
+      // FORECASTING & WEIGHT MATH
+      // =========================================================================
+      function clamp(v, lo, hi) {
+        return Math.min(hi, Math.max(lo, v));
+      }
+
+      function updateForecastAndWeights(nowSec) {
+        // Subtle deterministic wave simulating live 5s XGBoost horizon lookahead around current RPS
+        const jitter = Math.sin(nowSec * 1.1) * 2.4 + Math.cos(nowSec * 0.45) * 1.6;
+        const targetForecast = clamp(state.rps + jitter, 50, 360);
+        state.forecastRps += (targetForecast - state.forecastRps) * 0.14;
+
+        state.alpha = clamp((state.forecastRps - BURST_LOW) / (BURST_HIGH - BURST_LOW), 0, 1);
+
+        if (state.mode === 'proposed') {
+          for (let i = 0; i < 3; i++) {
+            state.weights[i] = CALM_W[i] * (1 - state.alpha) + BURST_W[i] * state.alpha;
+          }
+        } else {
+          state.weights = [1 / 3, 1 / 3, 1 / 3];
+        }
+      }
+
+      // Pick worker according to active strategy
+      function routeRequest() {
+        let chosen = 0;
+        if (state.mode === 'baseline') {
+          chosen = state.rrCursor % 3;
+          state.rrCursor = (state.rrCursor + 1) % 3;
+        } else {
+          // Smooth weighted dispatch matching the exact WLC equilibrium ratio (w_1 : w_2 : w_3)
+          // so particles visually stream 5% / 25% / 70% at 350 RPS while inflight/w_i stays balanced.
+          let totalW = 0;
+          let bestIdx = 0;
+          for (let i = 0; i < 3; i++) {
+            state.swrrCurrent[i] += state.weights[i];
+            totalW += state.weights[i];
+            if (state.swrrCurrent[i] > state.swrrCurrent[bestIdx]) bestIdx = i;
+          }
+          state.swrrCurrent[bestIdx] -= totalW;
+          chosen = bestIdx;
+        }
+
+        state.recentRouted.push(chosen);
+        if (state.recentRouted.length > 120) state.recentRouted.shift();
+        els.gwLastWorker.textContent = state.workers[chosen].name;
+        return chosen;
+      }
+
+      // =========================================================================
+      // LEDGER & FAULT-INJECTION STATE MACHINE
+      // =========================================================================
+      function pushTransaction(tx) {
+        state.transactions.unshift(tx);
+        if (state.transactions.length > 18) state.transactions.pop();
+        renderLedger();
+      }
+
+      function recordNormalTransaction(key, workerIdx) {
+        // Keep ledger lively without flooding away recent crashed/pending rows:
+        // Only append ~1 normal transaction every ~1.2s, and keep pending rows visible in top 6
+        const isProposed = state.mode === 'proposed';
+        pushTransaction({
+          key,
+          worker: state.workers[workerIdx].name,
+          redisLock: isProposed ? 'SETNX -> CACHED' : 'DISABLED',
+          redisKind: isProposed ? 'lock' : 'muted',
+          state: 'COMMITTED',
+          stateKind: 'committed',
+          reconciler: isProposed ? 'No-op (Clean)' : 'Disabled',
+          flash: '',
+        });
+      }
+
+      function injectWorkerCrash() {
+        const key = 'req_' + (++state.keySeq);
+        state.totalEmitted++;
+        state.totalRetries++;
+        els.latestKeyText.textContent = key;
+
+        // Choose target worker (prefer an active worker so visual crash is clear)
+        const targetIdx = routeRequest();
+        const w = state.workers[targetIdx];
+
+        // Visual shake on the crashed worker card
+        const card = els.workerCards[targetIdx];
+        card.classList.remove('crashed-flash');
+        void card.offsetWidth;
+        card.classList.add('crashed-flash');
+
+        // Spawn red crash particle -> then amber retry particle
+        spawnParticle({
+          key,
+          workerIdx: targetIdx,
+          kind: 'crash',
+          label: key + ' (CRASH)',
+        });
+
+        setTimeout(() => {
+          const retryWorkerIdx = state.mode === 'proposed' ? routeRequest() : (targetIdx + 1) % 3;
+          spawnParticle({
+            key,
+            workerIdx: retryWorkerIdx,
+            kind: 'retry',
+            label: 'RETRY ' + key,
+          });
+
+          if (state.mode === 'proposed') {
+            // Proposed mode: Redis SETNX blocks duplicate execution; row stays PENDING for reconciler
+            pushTransaction({
+              key,
+              worker: w.name + ' (crashed)',
+              redisLock: 'LOCKED (DEDUPED)',
+              redisKind: 'lock',
+              state: 'PENDING',
+              stateKind: 'pending',
+              reconciler: 'Queued for sweep...',
+              flash: 'row-crash',
+              isPending: true,
+            });
+            showToast(
+              w.name + ' crashed mid-flight on ' + key + '. Retry blocked by Redis SETNX; queued in Postgres PENDING for Reconciler.',
+              '#f59e0b'
+            );
+          } else {
+            // Baseline Round-Robin (No Ledger): Crash leaves orphan + retry creates duplicate write
+            state.duplicateCount++;
+            pushTransaction({
+              key,
+              worker: w.name + ' -> ' + state.workers[retryWorkerIdx].name,
+              redisLock: 'NONE (NO LOCK)',
+              redisKind: 'muted',
+              state: 'DUPLICATE COMMIT',
+              stateKind: 'duplicate',
+              reconciler: 'Disabled (Orphan + Dup)',
+              flash: 'row-crash',
+              isPending: false,
+            });
+            showToast(
+              'Baseline failure on ' + key + ': crash left orphaned row & retry wrote a DUPLICATE COMMIT!',
+              '#e11d48'
+            );
+          }
+          updatePendingCounter();
+        }, 420);
+      }
+
+      function runReconcilerSweep(isManual) {
+        state.sweepTimer = 4.0;
+        if (state.mode !== 'proposed') {
+          if (isManual) {
+            showToast('Reconciler is disabled in Baseline Round-Robin mode. Switch to Proposed mode to enable healing.', '#94a3b8');
+          }
+          return;
+        }
+
+        let healedNow = 0;
+        state.transactions.forEach((tx) => {
+          if (tx.isPending) {
+            tx.isPending = false;
+            tx.state = 'COMMITTED';
+            tx.stateKind = 'committed';
+            tx.redisLock = 'CACHED (200 OK)';
+            tx.redisKind = 'committed';
+            tx.reconciler = 'Healed -> COMMITTED';
+            tx.flash = 'row-healed';
+            healedNow++;
+            state.healedCount++;
+
+            // Visual emerald heal pulse on Worker-3 / Ledger
+            spawnHealPulse(2);
+          }
+        });
+
+        if (healedNow > 0) {
+          renderLedger();
+          updatePendingCounter();
+          showToast(
+            'Reconciler sweep healed ' + healedNow + ' stale PENDING row' + (healedNow > 1 ? 's' : '') + ' -> COMMITTED (0 duplicates).',
+            '#10b981'
+          );
+        } else if (isManual) {
+          showToast('Reconciler sweep complete: 0 stale PENDING rows found.', '#10b981');
+        }
+      }
+
+      function updatePendingCounter() {
+        const pendingCount = state.transactions.filter((t) => t.isPending).length;
+        els.pendingPill.textContent = pendingCount + ' PENDING';
+        els.pendingPill.className = pendingCount > 0 ? 'pill amber' : 'pill emerald';
+        els.statHealed.textContent = 'Healed: ' + state.healedCount;
+        els.statDups.textContent = 'Duplicates: ' + state.duplicateCount;
+      }
+
+      function renderLedger() {
+        // Always prioritize keeping any active PENDING rows visible in the 6-row window
+        const pending = state.transactions.filter((t) => t.isPending);
+        const others = state.transactions.filter((t) => !t.isPending);
+        const visible = [...pending, ...others].slice(0, 6);
+
+        els.ledgerBody.innerHTML = visible
+          .map((tx) => {
+            const lockCls =
+              tx.redisKind === 'lock'
+                ? 'badge-lock'
+                : tx.redisKind === 'committed'
+                ? 'badge-committed'
+                : 'badge-muted';
+            const stateCls =
+              tx.stateKind === 'committed'
+                ? 'badge-committed'
+                : tx.stateKind === 'pending'
+                ? 'badge-pending'
+                : 'badge-duplicate';
+            return (
+              '<tr class="' + (tx.flash || '') + '">' +
+              '<td style="font-family:var(--mono);font-weight:700;color:#1e293b;">' + tx.key + '</td>' +
+              '<td>' + tx.worker + '</td>' +
+              '<td><span class="badge ' + lockCls + '">' + tx.redisLock + '</span></td>' +
+              '<td><span class="badge ' + stateCls + '">' + tx.state + '</span></td>' +
+              '<td style="color:#475569;font-size:11.5px;">' + tx.reconciler + '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+
+        // Clear one-shot flash class after rendering
+        state.transactions.forEach((tx) => { tx.flash = ''; });
+        updatePendingCounter();
+      }
+
+      // =========================================================================
+      // CANVAS GEOMETRY & 60 FPS PARTICLE ANIMATION
+      // =========================================================================
+      let geom = { w: 0, h: 0, clientOut: { x: 0, y: 0 }, gwIn: { x: 0, y: 0 }, gwOut: { x: 0, y: 0 }, workerIns: [] };
+
+      function measureGeometry() {
+        const rect = els.stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        els.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        els.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cR = els.nodeClient.getBoundingClientRect();
+        const gR = els.nodeGateway.getBoundingClientRect();
+
+        geom.w = rect.width;
+        geom.h = rect.height;
+        geom.clientOut = { x: cR.right - rect.left, y: cR.top + cR.height / 2 - rect.top };
+        geom.gwIn = { x: gR.left - rect.left, y: gR.top + gR.height / 2 - rect.top };
+        geom.gwOut = { x: gR.right - rect.left, y: gR.top + gR.height / 2 - rect.top };
+        geom.workerIns = els.workerCards.map((card) => {
+          const wR = card.getBoundingClientRect();
+          return { x: wR.left - rect.left, y: wR.top + wR.height / 2 - rect.top };
+        });
+      }
+
+      function cubicPt(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        const tt = t * t;
+        const uu = u * u;
+        const uuu = uu * u;
+        const ttt = tt * t;
+        return {
+          x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+          y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y,
+        };
+      }
+
+      function spawnParticle(opts) {
+        if (state.particles.length > 130 && opts.kind === 'normal') return;
+        const speed = opts.kind === 'normal' ? 1.05 + Math.random() * 0.25 : 0.72;
+        state.particles.push({
+          key: opts.key,
+          workerIdx: opts.workerIdx,
+          kind: opts.kind || 'normal', // 'normal' | 'crash' | 'retry'
+          label: opts.label || null,
+          phase: 0, // 0: Client->GW, 1: GW->Worker
+          t: 0,
+          speed,
+        });
+      }
+
+      function spawnHealPulse(workerIdx) {
+        const pt = geom.workerIns[workerIdx];
+        if (!pt) return;
+        state.pulses.push({ x: pt.x + 12, y: pt.y, r: 4, maxR: 30, alpha: 0.9, color: '#059669' });
+      }
+
+      function drawConnectors() {
+        if (!geom.w || geom.workerIns.length < 3) return;
+        ctx.clearRect(0, 0, geom.w, geom.h);
+
+        // Client -> Gateway connector
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(geom.clientOut.x, geom.clientOut.y);
+        ctx.lineTo(geom.gwIn.x, geom.gwIn.y);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Gateway -> 3 Workers cubic Bezier connectors (thickness reflects weight)
+        for (let i = 0; i < 3; i++) {
+          const p0 = geom.gwOut;
+          const p3 = geom.workerIns[i];
+          const midX = (p0.x + p3.x) * 0.5;
+          const p1 = { x: midX, y: p0.y };
+          const p2 = { x: midX, y: p3.y };
+          const w = state.weights[i];
+
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+
+          if (state.workers[i].congested) {
+            ctx.strokeStyle = 'rgba(225, 29, 72, 0.55)';
+            ctx.lineWidth = 3.2;
+          } else if (state.mode === 'proposed' && i === 2 && state.alpha > 0.25) {
+            ctx.strokeStyle = 'rgba(79, 70, 229, ' + (0.25 + w * 0.75) + ')';
+            ctx.lineWidth = 2 + w * 4.5;
+          } else {
+            ctx.strokeStyle = 'rgba(148, 163, 184, ' + (0.35 + w * 0.6) + ')';
+            ctx.lineWidth = 1.6 + w * 3.5;
+          }
+          ctx.stroke();
+
+          // Small endpoint node dots
+          ctx.beginPath();
+          ctx.arc(p3.x, p3.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = state.workers[i].congested ? '#e11d48' : '#64748b';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function stepAndDrawParticles(dt) {
+        const nextParticles = [];
+        for (let idx = 0; idx < state.particles.length; idx++) {
+          const p = state.particles[idx];
+          p.t += dt * p.speed * (p.phase === 0 ? 2.1 : 1.75);
+
+          if (p.t >= 1) {
+            if (p.phase === 0) {
+              p.phase = 1;
+              p.t = 0;
+            } else {
+              // Arrived at target worker!
+              const w = state.workers[p.workerIdx];
+              if (p.kind === 'crash') {
+                const pt = geom.workerIns[p.workerIdx];
+                if (pt) state.pulses.push({ x: pt.x + 8, y: pt.y, r: 4, maxR: 32, alpha: 0.95, color: '#e11d48' });
+              } else {
+                w.inflight = Math.min(w.inflight + 0.35, WORKER_MAX_QUEUE[p.workerIdx]);
+              }
+              continue;
+            }
+          }
+
+          let pos;
+          if (p.phase === 0) {
+            pos = {
+              x: geom.clientOut.x + (geom.gwIn.x - geom.clientOut.x) * p.t,
+              y: geom.clientOut.y + (geom.gwIn.y - geom.clientOut.y) * p.t,
+            };
+          } else {
+            const p0 = geom.gwOut;
+            const p3 = geom.workerIns[p.workerIdx];
+            const midX = (p0.x + p3.x) * 0.5;
+            pos = cubicPt(p0, { x: midX, y: p0.y }, { x: midX, y: p3.y }, p3, p.t);
+          }
+
+          const color =
+            p.kind === 'crash'
+              ? '#e11d48'
+              : p.kind === 'retry'
+              ? '#d97706'
+              : state.mode === 'proposed'
+              ? '#4f46e5'
+              : '#334155';
+          const radius = p.kind === 'normal' ? 4.2 : 6.2;
+
+          ctx.save();
+          // Glow halo
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, radius + 3.2, 0, Math.PI * 2);
+          ctx.fillStyle =
+            p.kind === 'crash'
+              ? 'rgba(225, 29, 72, 0.22)'
+              : p.kind === 'retry'
+              ? 'rgba(217, 119, 6, 0.24)'
+              : 'rgba(79, 70, 229, 0.16)';
+          ctx.fill();
+
+          // Core dot
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          // Key tag pill on labeled packets
+          if (p.label) {
+            ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+            const tw = ctx.measureText(p.label).width;
+            const bx = pos.x - tw / 2 - 5;
+            const by = pos.y - 23;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(bx, by, tw + 10, 16, 4);
+            } else {
+              ctx.rect(bx, by, tw + 10, 16);
+            }
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.fillText(p.label, bx + 5, by + 11.5);
+          }
+          ctx.restore();
+
+          nextParticles.push(p);
+        }
+        state.particles = nextParticles;
+
+        // Arrival / heal pulses
+        const nextPulses = [];
+        for (let i = 0; i < state.pulses.length; i++) {
+          const pl = state.pulses[i];
+          pl.r += dt * 42;
+          pl.alpha -= dt * 1.3;
+          if (pl.alpha <= 0) continue;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2);
+          ctx.strokeStyle = pl.color;
+          ctx.globalAlpha = pl.alpha;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+          nextPulses.push(pl);
+        }
+        state.pulses = nextPulses;
+      }
+
+      // =========================================================================
+      // MAIN 60 FPS SIMULATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+      let emitAccum = 0;
+      let labelCounter = 0;
+      let ledgerTickAccum = 0;
+      let uiAccum = 0;
+      const drainAccum = [0, 0, 0];
+
+      function tick(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.08);
+        lastTime = now;
+        const nowSec = now / 1000;
+
+        // 1) Update XGBoost forecast, alpha, weights
+        updateForecastAndWeights(nowSec);
+
+        // 2) Emit simulated requests proportional to RPS
+        // Visual particle rate is scaled smoothly (5 to 36 dots/sec) while logical RPS drives worker queues accurately
+        const visualEmitRate = 4 + (state.rps / 350) * 30;
+        emitAccum += dt * visualEmitRate;
+        while (emitAccum >= 1) {
+          emitAccum -= 1;
+          const key = 'req_' + (++state.keySeq);
+          const workerIdx = routeRequest();
+          labelCounter++;
+          spawnParticle({
+            key,
+            workerIdx,
+            kind: 'normal',
+            label: labelCounter % 9 === 0 ? key : null,
+          });
+          els.latestKeyText.textContent = key;
+        }
+
+        // Logical RPS counters & heterogeneous worker queueing physics
+        const logicalNew = state.rps * dt;
+        state.totalEmitted += logicalNew;
+
+        for (let i = 0; i < 3; i++) {
+          const w = state.workers[i];
+          // Offered RPS to worker i under active mode
+          const share = state.mode === 'proposed' ? state.weights[i] : 1 / 3;
+          const arrivalRps = state.rps * share;
+          const cap = WORKER_CAP_RPS[i];
+
+          // Realistic steady-state / overload queue evolution:
+          // In Proposed WLC below capacity, active inflight equilibrates proportional to w_i
+          // so inflight_i / w_i stays balanced across all 3 workers.
+          // Above capacity (e.g., Worker-1 under Round-Robin bursts), queue surges to 100% congestion.
+          const util = arrivalRps / cap;
+          const totalNominalInflight = Math.max(6, (state.rps / 350) * 30);
+          let targetQueuePct;
+          let targetInflight;
+          if (util <= 0.92) {
+            targetQueuePct = clamp(util * 76, 5, 70);
+            targetInflight =
+              state.mode === 'proposed'
+                ? Math.max(1, totalNominalInflight * share)
+                : Math.max(1, util * (i === 0 ? 10 : i === 1 ? 14 : 18));
+          } else {
+            // Overloaded! Queue surges toward 100%
+            targetQueuePct = clamp(70 + (util - 0.92) * 55, 75, 100);
+            targetInflight = clamp(16 + (util - 0.92) * 24, 18, WORKER_MAX_QUEUE[i]);
+          }
+
+          // Smooth queue convergence
+          const rate = targetQueuePct > w.queueLevel ? 1.9 : 2.6;
+          w.queueLevel += (targetQueuePct - w.queueLevel) * Math.min(1, dt * rate);
+          w.inflight += (targetInflight - w.inflight) * Math.min(1, dt * 3.2);
+          w.congested = w.queueLevel >= 82;
+
+          // Processed counter advances up to worker's capacity
+          const servedRps = Math.min(arrivalRps, cap);
+          drainAccum[i] += servedRps * dt;
+          if (drainAccum[i] >= 1) {
+            const done = Math.floor(drainAccum[i]);
+            w.processed += done;
+            drainAccum[i] -= done;
+          }
+        }
+
+        // 3) Periodic normal transaction logging so the live ledger stays alive
+        ledgerTickAccum += dt;
+        if (ledgerTickAccum >= 1.35) {
+          ledgerTickAccum = 0;
+          const sampleWorker = routeRequest();
+          recordNormalTransaction('req_' + state.keySeq, sampleWorker);
+        }
+
+        // 4) Background 4-second Reconciler auto-sweep timer
+        if (state.mode === 'proposed') {
+          state.sweepTimer -= dt;
+          if (state.sweepTimer <= 0) {
+            runReconcilerSweep(false);
+          }
+        } else {
+          state.sweepTimer = 4.0;
+        }
+
+        // 5) Draw 60fps canvas connectors + particles
+        drawConnectors();
+        stepAndDrawParticles(dt);
+
+        // 6) Throttle DOM text updates (~12 fps) for crisp readability & low CPU
+        uiAccum += dt;
+        if (uiAccum >= 0.08) {
+          uiAccum = 0;
+          syncDashboardUI();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // =========================================================================
+      // UI SYNCHRONIZATION
+      // =========================================================================
+      function syncDashboardUI() {
+        // Forecast & Alpha Telemetry
+        const fRps = state.forecastRps;
+        const a = state.alpha;
+        els.forecastVal.textContent = fRps.toFixed(1);
+        els.alphaFormulaLive.innerHTML =
+          '&alpha; = clamp((' + fRps.toFixed(1) + ' &minus; 150) / (230 &minus; 150), 0, 1) = <strong>' + a.toFixed(2) + '</strong>';
+        els.alphaBarFill.style.width = (a * 100).toFixed(1) + '%';
+
+        if (a <= 0.02) {
+          els.alphaRegimeBadge.textContent = 'Calm (0.00)';
+          els.alphaRegimeBadge.className = 'pill emerald';
+        } else if (a < 0.98) {
+          els.alphaRegimeBadge.textContent = 'Shifting (' + a.toFixed(2) + ')';
+          els.alphaRegimeBadge.className = 'pill amber';
+        } else {
+          els.alphaRegimeBadge.textContent = 'Full Burst (1.00)';
+          els.alphaRegimeBadge.className = 'pill rose';
+        }
+
+        // Dynamic Weights Card
+        for (let i = 0; i < 3; i++) {
+          const w = state.weights[i];
+          els.valW[i].textContent = w.toFixed(2);
+          els.segW[i].style.width = (w * 100).toFixed(1) + '%';
+          els.chipW[i].classList.toggle('dominant', state.mode === 'proposed' && i === 2 && a > 0.25);
+        }
+
+        if (state.mode === 'proposed') {
+          els.weightModeTag.textContent = 'w = (1−α)·w_calm + α·w_burst';
+          els.weightsCaption.textContent =
+            a >= 0.95
+              ? 'Full burst active: shifting 70% of surge traffic to high-capacity Worker-3.'
+              : 'Shifts 70% of surge traffic to high-capacity Worker-3 as forecast approaches 230 RPS.';
+        } else {
+          els.weightModeTag.textContent = 'Static Blind Split [0.33, 0.33, 0.33]';
+          els.weightsCaption.textContent =
+            'Baseline Round-Robin ignores XGBoost forecast — sends equal 33.3% load to low-capacity Worker-1.';
+        }
+
+        // Reconciler countdown
+        if (state.mode === 'proposed') {
+          els.sweepCountdown.textContent = 'Next: ' + Math.max(0, state.sweepTimer).toFixed(1) + 's';
+          els.sweepCountdown.style.color = 'var(--emerald-dark)';
+        } else {
+          els.sweepCountdown.textContent = 'Disabled';
+          els.sweepCountdown.style.color = 'var(--rose-dark)';
+        }
+
+        // Client & Gateway metrics
+        els.clientRpsText.textContent = state.rps + ' RPS';
+        els.totalEmittedText.textContent = Math.floor(state.totalEmitted).toLocaleString();
+        els.totalRetriesText.textContent = state.totalRetries.toLocaleString();
+
+        // Observed routing share %
+        if (state.recentRouted.length > 0) {
+          const counts = [0, 0, 0];
+          for (let i = 0; i < state.recentRouted.length; i++) counts[state.recentRouted[i]]++;
+          const n = state.recentRouted.length;
+          for (let i = 0; i < 3; i++) {
+            els.shareW[i].textContent = Math.round((counts[i] / n) * 100) + '%';
+          }
+        }
+
+        // Worker cards
+        for (let i = 0; i < 3; i++) {
+          const w = state.workers[i];
+          const wt = state.weights[i];
+          const inf = Math.round(w.inflight);
+          const ratio = inf / Math.max(wt, 0.01);
+
+          els.wBadges[i].innerHTML = 'w<sub>' + (i + 1) + '</sub> = ' + wt.toFixed(2);
+          els.wInflight[i].textContent = inf;
+          els.wScore[i].textContent = ratio.toFixed(1);
+          els.wProc[i].textContent = w.processed.toLocaleString();
+
+          const qFill = els.wQueue[i];
+          qFill.style.width = clamp(w.queueLevel, 2, 100).toFixed(1) + '%';
+          qFill.className = 'queue-fill' + (w.queueLevel >= 82 ? ' crit' : w.queueLevel >= 58 ? ' warn' : '');
+          els.workerCards[i].classList.toggle('congested', w.congested);
+        }
+      }
+
+      // =========================================================================
+      // CONTROL EVENT HANDLERS
+      // =========================================================================
+      function setRps(val) {
+        state.rps = clamp(parseInt(val, 10) || 100, 50, 350);
+        els.rpsSlider.value = state.rps;
+        els.rpsBadge.textContent = state.rps + ' RPS';
+        els.presetBtns.forEach((btn) => {
+          btn.classList.toggle('active', parseInt(btn.dataset.rps, 10) === state.rps);
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const isProposed = mode === 'proposed';
+
+        els.btnModeProposed.className = 'seg-btn' + (isProposed ? ' active-proposed' : '');
+        els.btnModeBaseline.className = 'seg-btn' + (!isProposed ? ' active-baseline' : '');
+        els.btnModeProposed.setAttribute('aria-selected', String(isProposed));
+        els.btnModeBaseline.setAttribute('aria-selected', String(!isProposed));
+
+        els.modeBadge.textContent = isProposed ? 'Proposed Active' : 'Baseline Active';
+        els.modeBadge.className = isProposed ? 'pill indigo' : 'pill rose';
+
+        els.modePolicyDesc.textContent = isProposed
+          ? 'Policy: Weighted Least-Connections + Atomic Ledger'
+          : 'Policy: Blind Round-Robin (No Redis Lock / No Reconciler)';
+        els.modeProtectTag.textContent = isProposed ? 'Dedup ON' : 'Dedup OFF';
+        els.modeProtectTag.style.color = isProposed ? 'var(--emerald-dark)' : 'var(--rose-dark)';
+
+        els.nodeGateway.classList.toggle('proposed-border', isProposed);
+        els.gwFormulaText.className = 'gw-formula-pill' + (isProposed ? '' : ' baseline');
+        els.gwFormulaText.innerHTML = isProposed
+          ? 'pick min(inflight<sub>i</sub> / w<sub>i</sub>)'
+          : 'next = (cursor++) mod 3 &nbsp;[33/33/33]';
+        els.gwModeShort.textContent = isProposed ? 'Predictive WLC' : 'Round-Robin';
+        els.gwModeShort.style.color = isProposed ? 'var(--indigo-dark)' : '#334155';
+
+        // Reset observed share buffer so the new routing split reflects immediately
+        state.recentRouted = [];
+        state.swrrCurrent = [0, 0, 0];
+        showToast(
+          isProposed
+            ? 'Switched to Proposed: XGBoost Predictive WLC + Redis/Postgres Idempotent Ledger.'
+            : 'Switched to Baseline: Blind Round-Robin (No Ledger / No Reconciler).',
+          isProposed ? '#4f46e5' : '#e11d48'
+        );
+      }
+
+      els.rpsSlider.addEventListener('input', (e) => setRps(e.target.value));
+      els.presetBtns.forEach((btn) => btn.addEventListener('click', () => setRps(btn.dataset.rps)));
+      els.btnModeProposed.addEventListener('click', () => setMode('proposed'));
+      els.btnModeBaseline.addEventListener('click', () => setMode('baseline'));
+      els.btnInjectCrash.addEventListener('click', injectWorkerCrash);
+      els.btnRunReconciler.addEventListener('click', () => runReconcilerSweep(true));
+
+      window.addEventListener('resize', measureGeometry);
+
+      // Seed initial 5 clean transactions so table is immediately informative on load
+      [
+        { key: 'req_8395', worker: 'Worker-3', redisLock: 'SETNX -> CACHED', redisKind: 'lock', state: 'COMMITTED', stateKind: 'committed', reconciler: 'No-op (Clean)' },
+        { key: 'req_8396', worker: 'Worker-2', redisLock: 'SETNX -> CACHED', redisKind: 'lock', state: 'COMMITTED', stateKind: 'committed', reconciler: 'No-op (Clean)' },
+        { key: 'req_8397', worker: 'Worker-1', redisLock: 'SETNX -> CACHED', redisKind: 'lock', state: 'COMMITTED', stateKind: 'committed', reconciler: 'No-op (Clean)' },
+        { key: 'req_8398', worker: 'Worker-3', redisLock: 'CACHED (200 OK)', redisKind: 'committed', state: 'COMMITTED', stateKind: 'committed', reconciler: 'Healed -> COMMITTED' },
+        { key: 'req_8399', worker: 'Worker-2', redisLock: 'SETNX -> CACHED', redisKind: 'lock', state: 'COMMITTED', stateKind: 'committed', reconciler: 'No-op (Clean)' },
+      ].forEach((tx) => state.transactions.unshift(tx));
+      state.healedCount = 1;
+
+      setRps(100);
+      renderLedger();
+      measureGeometry();
+      // Re-measure once layout settles
+      setTimeout(measureGeometry, 120);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

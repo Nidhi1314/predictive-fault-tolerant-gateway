@@ -1,0 +1,108 @@
+x-worker: &worker
+  build: ./worker
+  restart: always
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  environment: &worker-env
+    DATABASE_URL: postgres://btp:btp@postgres:5432/btp
+    REDIS_URL: redis://redis:6379
+    IDEMPOTENCY_MODE: ${IDEMPOTENCY_MODE:-ledger}
+    ENABLE_RECONCILER: ${ENABLE_RECONCILER:-true}
+    ENABLE_CHAOS: ${ENABLE_CHAOS:-true}
+    CHAOS_RATE: ${CHAOS_RATE:-0.10}
+    CHAOS_MODE: ${CHAOS_MODE:-abort}
+    CPU_WORK_HASHES: ${CPU_WORK_HASHES:-2500}
+    IO_LATENCY_MS: ${IO_LATENCY_MS:-5}
+    PG_POOL_SIZE: ${PG_POOL_SIZE:-40}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: btp
+      POSTGRES_PASSWORD: btp
+      POSTGRES_DB: btp
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=256MB"]
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U btp -d btp"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  predictor:
+    build: ./predictor
+    restart: always
+    volumes:
+      - ./predictor/models:/app/models:ro
+    ports: ["8000:8000"]
+
+  # Heterogeneous workers: identical code, different CPU budgets => different capacity
+  worker-1:
+    <<: *worker
+    cpus: 0.25
+    environment:
+      <<: *worker-env
+      WORKER_ID: worker-1
+  worker-2:
+    <<: *worker
+    cpus: 0.50
+    environment:
+      <<: *worker-env
+      WORKER_ID: worker-2
+  worker-3:
+    <<: *worker
+    cpus: 1.0
+    environment:
+      <<: *worker-env
+      WORKER_ID: worker-3
+
+  reconciler:
+    <<: *worker
+    command: ["node", "reconciler.js"]
+    environment:
+      <<: *worker-env
+      WORKER_ID: reconciler
+      PG_POOL_SIZE: "4"
+      RECONCILE_INTERVAL_MS: "3000"
+      STALE_AFTER_S: "4"
+      MAX_RECONCILE_ATTEMPTS: "3"
+      RECONCILE_FAIL_RATE: ${RECONCILE_FAIL_RATE:-0}
+
+  gateway:
+    build: ./gateway
+    restart: always
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      worker-1: { condition: service_started }
+      worker-2: { condition: service_started }
+      worker-3: { condition: service_started }
+      predictor: { condition: service_started }
+    environment:
+      ROUTING_MODE: ${ROUTING_MODE:-predictive}
+      IDEMPOTENCY_MODE: ${IDEMPOTENCY_MODE:-ledger}
+      ENABLE_RECONCILER: ${ENABLE_RECONCILER:-true}
+      ENABLE_CHAOS: ${ENABLE_CHAOS:-true}
+      CHAOS_RATE: ${CHAOS_RATE:-0.10}
+      WORKERS: http://worker-1:3000,http://worker-2:3000,http://worker-3:3000
+      PREDICTOR_URL: http://predictor:8000
+      DATABASE_URL: postgres://btp:btp@postgres:5432/btp
+      REDIS_URL: redis://redis:6379
+      BURST_LOW_RPS: ${BURST_LOW_RPS:-150}
+      BURST_HIGH_RPS: ${BURST_HIGH_RPS:-230}
+      BURST_WEIGHTS: ${BURST_WEIGHTS:-0.05,0.25,0.70}
+      PREDICTIVE_POLICY: ${PREDICTIVE_POLICY:-wlc}
+    ports: ["8080:8080"]

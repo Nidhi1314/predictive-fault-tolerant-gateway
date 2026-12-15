@@ -1,0 +1,57 @@
+{
+  "features": [
+    "rps_t",
+    "rps_t-1",
+    "rps_t-2",
+    "rps_t-3",
+    "rps_t-6",
+    "roll_mean_30s",
+    "roll_std_30s",
+    "roll_mean_60s",
+    "roll_std_60s",
+    "avg_bytes_t-1",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "target": "rps_t+1",
+  "window_seconds": 5,
+  "train_rows": 381038,
+  "test_rows": 95260,
+  "train_seconds": 0.458,
+  "single_row_inference_ms": 0.0458,
+  "metrics": {
+    "xgboost": {
+      "rmse": 2.6197702823458915,
+      "mae": 1.941901098683855,
+      "rmse_improvement_vs_sma_pct": 4.525686707320017
+    },
+    "moving_average_30s": {
+      "rmse": 2.74395299845194,
+      "mae": 1.996369584995451
+    },
+    "naive_persistence": {
+      "rmse": 3.316879574430523,
+      "mae": 2.329424732311568
+    }
+  },
+  "feature_importance": {
+    "rps_t": 0.03635208681225777,
+    "rps_t-1": 0.005306043662130833,
+    "rps_t-2": 0.003847411135211587,
+    "rps_t-3": 0.0041002207435667515,
+    "rps_t-6": 0.004432637710124254,
+    "roll_mean_30s": 0.1543731838464737,
+    "roll_std_30s": 0.0056187426671385765,
+    "roll_mean_60s": 0.7398067712783813,
+    "roll_std_60s": 0.009455221705138683,
+    "avg_bytes_t-1": 0.005509365815669298,
+    "hour_sin": 0.01558602973818779,
+    "hour_cos": 0.015612359158694744
+  },
+  "params": {
+    "tree_method": "hist",
+    "max_depth": 6,
+    "n_estimators": 150,
+    "learning_rate": 0.1
+  }
+}

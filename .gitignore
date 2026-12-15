@@ -1,0 +1,9 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+predictor/data/
+predictor/models/forecast_test_predictions.csv
+.DS_Store
+benchmark/results/raw/
+visualizer/dist/

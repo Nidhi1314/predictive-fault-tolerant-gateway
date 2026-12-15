@@ -1,0 +1,266 @@
+{
+  "workload": {
+    "nasa_slice_start": "1995-07-13 09:48:10",
+    "nasa_slice_end": "1995-07-13 09:50:10",
+    "amplification_K": 35.0,
+    "logical_requests": 23240,
+    "mean_rps": 193.66666666666666,
+    "peak_5s_rps": 350.0,
+    "min_5s_rps": 35.0,
+    "p50_5s_rps": 182.0
+  },
+  "params": {
+    "gateway": "http://localhost:8080",
+    "duration": 120,
+    "target_peak": 350.0,
+    "timeout": 2.0,
+    "retries": 2,
+    "chaos": 0.1,
+    "configs": "rr,lc,base,proposed",
+    "drain": 12.0,
+    "no_sweep": false,
+    "sweep_rates": "100,200,300,400,500",
+    "sweep_step": 8,
+    "seed": 42,
+    "quick": true,
+    "out": "/Users/nidhishekhawat/Desktop/btp-project/benchmark/results"
+  },
+  "configs": {
+    "rr": {
+      "config": {
+        "id": "rr",
+        "label": "Round-Robin",
+        "routing_mode": "round_robin",
+        "idempotency": "none",
+        "reconciler": false
+      },
+      "client": {
+        "requests": 23240,
+        "success_pct": 99.89672977624785,
+        "deduplicated_pct": 0.0,
+        "failed_pct": 0.10327022375215145,
+        "retry_pct": 11.613597246127366,
+        "p50_ms": 34016.302396,
+        "p95_ms": 233078.92280385,
+        "p99_ms": 251215.67772063005,
+        "peak_p95_ms": 240018.72910799997,
+        "peak_p99_ms": 254370.44482891998,
+        "first_attempt_p99_ms": 248674.57483900004,
+        "goodput_rps": 193.46666666666667,
+        "max_client_lag_ms": 2701.4769919878036,
+        "worker_share": {
+          "worker-3": 0.3338,
+          "worker-2": 0.3331,
+          "worker-1": 0.333
+        }
+      },
+      "consistency": {
+        "expected_logical_requests": 23240,
+        "keys_with_rows": 23240,
+        "committed_keys": 23216,
+        "duplicate_keys": 2349,
+        "duplicate_extra_rows": 2554,
+        "keys_with_pending_rows": 2350,
+        "pending_only_keys": 24,
+        "pending_rows": 2578,
+        "total_rows": 25794,
+        "ledger_rows": 0,
+        "ledger_committed": 0,
+        "ledger_pending": 0,
+        "ledger_failed": 0,
+        "ledger_reconciled": 0,
+        "dead_letter": 0,
+        "chaos_crashes": 2578,
+        "reconciled_total": 0,
+        "orphaned_keys": 2350,
+        "lost_keys": 24,
+        "duplicate_pct": 10.107573149741825,
+        "orphaned_pct": 10.111876075731498,
+        "committed_pct": 99.89672977624785,
+        "reconciled_pct_of_crashes": 0
+      },
+      "routed": {
+        "worker-1": 8598,
+        "worker-2": 8598,
+        "worker-3": 8598
+      }
+    },
+    "lc": {
+      "config": {
+        "id": "lc",
+        "label": "Least-Connections",
+        "routing_mode": "least_conn",
+        "idempotency": "cache",
+        "reconciler": false
+      },
+      "client": {
+        "requests": 23240,
+        "success_pct": 90.25387263339071,
+        "deduplicated_pct": 9.746127366609295,
+        "failed_pct": 0.0,
+        "retry_pct": 10.167814113597245,
+        "p50_ms": 15.036917000003314,
+        "p95_ms": 13198.894989549952,
+        "p99_ms": 22586.41778049,
+        "peak_p95_ms": 11776.773091999945,
+        "peak_p99_ms": 23817.505868080058,
+        "first_attempt_p99_ms": 21352.44470376,
+        "goodput_rps": 174.79166666666666,
+        "max_client_lag_ms": 159.78694448688202,
+        "worker_share": {
+          "worker-3": 0.3409,
+          "worker-2": 0.3398,
+          "worker-1": 0.3193
+        }
+      },
+      "consistency": {
+        "expected_logical_requests": 23240,
+        "keys_with_rows": 23240,
+        "committed_keys": 20975,
+        "duplicate_keys": 106,
+        "duplicate_extra_rows": 106,
+        "keys_with_pending_rows": 2363,
+        "pending_only_keys": 2265,
+        "pending_rows": 2371,
+        "total_rows": 23346,
+        "ledger_rows": 0,
+        "ledger_committed": 0,
+        "ledger_pending": 0,
+        "ledger_failed": 0,
+        "ledger_reconciled": 0,
+        "dead_letter": 0,
+        "chaos_crashes": 2371,
+        "reconciled_total": 0,
+        "orphaned_keys": 2363,
+        "lost_keys": 2265,
+        "duplicate_pct": 0.45611015490533563,
+        "orphaned_pct": 10.167814113597245,
+        "committed_pct": 90.2538726333907,
+        "reconciled_pct_of_crashes": 0
+      },
+      "routed": {
+        "worker-1": 8153,
+        "worker-2": 8725,
+        "worker-3": 8733
+      }
+    },
+    "base": {
+      "config": {
+        "id": "base",
+        "label": "Barua & Kaiser (2024) Base",
+        "routing_mode": "predictive",
+        "idempotency": "none",
+        "reconciler": false
+      },
+      "client": {
+        "requests": 23240,
+        "success_pct": 99.90963855421687,
+        "deduplicated_pct": 0.0,
+        "failed_pct": 0.09036144578313253,
+        "retry_pct": 10.167814113597245,
+        "p50_ms": 16.796854500029212,
+        "p95_ms": 55777.18158954991,
+        "p99_ms": 68145.83625763003,
+        "peak_p95_ms": 58120.55006660001,
+        "peak_p99_ms": 66796.43665191992,
+        "first_attempt_p99_ms": 66616.18570312003,
+        "goodput_rps": 193.49166666666667,
+        "max_client_lag_ms": 268.31132093684573,
+        "worker_share": {
+          "worker-3": 0.5766,
+          "worker-2": 0.2429,
+          "worker-1": 0.1805
+        }
+      },
+      "consistency": {
+        "expected_logical_requests": 23240,
+        "keys_with_rows": 23240,
+        "committed_keys": 23219,
+        "duplicate_keys": 2363,
+        "duplicate_extra_rows": 2574,
+        "keys_with_pending_rows": 2363,
+        "pending_only_keys": 21,
+        "pending_rows": 2595,
+        "total_rows": 25814,
+        "ledger_rows": 0,
+        "ledger_committed": 0,
+        "ledger_pending": 0,
+        "ledger_failed": 0,
+        "ledger_reconciled": 0,
+        "dead_letter": 0,
+        "chaos_crashes": 2595,
+        "reconciled_total": 0,
+        "orphaned_keys": 2363,
+        "lost_keys": 21,
+        "duplicate_pct": 10.167814113597245,
+        "orphaned_pct": 10.167814113597245,
+        "committed_pct": 99.90963855421687,
+        "reconciled_pct_of_crashes": 0
+      },
+      "routed": {
+        "worker-1": 4654,
+        "worker-2": 6304,
+        "worker-3": 14856
+      }
+    },
+    "proposed": {
+      "config": {
+        "id": "proposed",
+        "label": "Proposed System",
+        "routing_mode": "predictive",
+        "idempotency": "ledger",
+        "reconciler": true
+      },
+      "client": {
+        "requests": 23240,
+        "success_pct": 100.0,
+        "deduplicated_pct": 0.0,
+        "failed_pct": 0.0,
+        "retry_pct": 10.167814113597245,
+        "p50_ms": 13.144750000037675,
+        "p95_ms": 1687.4076295000725,
+        "p99_ms": 4486.841154499998,
+        "peak_p95_ms": 1865.9324247999841,
+        "peak_p99_ms": 4997.280676159999,
+        "first_attempt_p99_ms": 3987.5751024900082,
+        "goodput_rps": 193.66666666666666,
+        "max_client_lag_ms": 106.9703653220131,
+        "worker_share": {
+          "worker-3": 0.6298,
+          "worker-2": 0.2614,
+          "worker-1": 0.1087
+        }
+      },
+      "consistency": {
+        "expected_logical_requests": 23240,
+        "keys_with_rows": 23240,
+        "committed_keys": 23240,
+        "duplicate_keys": 0,
+        "duplicate_extra_rows": 0,
+        "keys_with_pending_rows": 0,
+        "pending_only_keys": 0,
+        "pending_rows": 0,
+        "total_rows": 23240,
+        "ledger_rows": 23240,
+        "ledger_committed": 23240,
+        "ledger_pending": 0,
+        "ledger_failed": 0,
+        "ledger_reconciled": 2363,
+        "dead_letter": 0,
+        "chaos_crashes": 2363,
+        "reconciled_total": 2363,
+        "orphaned_keys": 0,
+        "lost_keys": 0,
+        "duplicate_pct": 0,
+        "orphaned_pct": 0,
+        "committed_pct": 100,
+        "reconciled_pct_of_crashes": 100
+      },
+      "routed": {
+        "worker-1": 2757,
+        "worker-2": 6728,
+        "worker-3": 16118
+      }
+    }
+  }
+}
